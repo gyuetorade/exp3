@@ -62,5 +62,14 @@ public class MainActivity2 extends AppCompatActivity {
         }});
     }
     private void registerUser(EditText username, EditText email, EditText password, Spinner spinner) {
+        SharedPreferences sharedPreferences = getSharedPreferences("Credentials", MODE_PRIVATE);
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+
+        editor.putString("username", username.getText().toString().trim());
+        editor.putString("email", email.getText().toString().trim());
+        editor.putString("password", password.getText().toString());
+        editor.putString("type", spinner.getSelectedItem().toString());
+
+        editor.apply();
     }
 }

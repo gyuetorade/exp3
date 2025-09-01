@@ -3,18 +3,18 @@ package com.example.experiment3;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.util.Log;
+import android.os.Handler;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
+
+    private Handler handler = new Handler();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
         Button register = findViewById(R.id.register);
         EditText username = findViewById(R.id.username);
         EditText password = findViewById(R.id.password);
+        ProgressBar loading = findViewById(R.id.loading);
 
         login.setOnClickListener(v -> {
             String enteredUsername = username.getText().toString().trim();
@@ -36,7 +37,9 @@ public class MainActivity extends AppCompatActivity {
             if (enteredUsername.isEmpty()) {
                 username.setError("Username is Empty");
                 IsValid = false;
-            } else
+            } else {
+                username.setError(null);
+            }
 
             if (enteredPassword.isEmpty()) {
                 password.setError("Password is Empty");
@@ -46,17 +49,28 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (IsValid) {
-                SharedPreferences sharedPreferences = getSharedPreferences("Credentials", MODE_PRIVATE);
-                String storedUsername = sharedPreferences.getString("username", "");
-                String storedPassword = sharedPreferences.getString("password", "");
+                // Show loading bar
+                loading.setVisibility(ProgressBar.VISIBLE);
+                login.setEnabled(false);
 
-                if (enteredUsername.equals(storedUsername) && enteredPassword.equals(storedPassword)) {
+                // Wait 2 seconds before proceeding
+                handler.postDelayed(() -> {
+                    loading.setVisibility(ProgressBar.INVISIBLE);
+                    login.setEnabled(true);
+
+                    // ✅ Save username & role before going to MainActivity3
+                    SharedPreferences sharedPreferences = getSharedPreferences("Credentials", MODE_PRIVATE);
+                    SharedPreferences.Editor editor = sharedPreferences.edit();
+                    editor.putString("username", enteredUsername);
+                    editor.putString("type", "Pro"); // You can change "User" to "Admin" or any role
+                    editor.apply();
+
                     Toast.makeText(MainActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
+
                     Intent intent = new Intent(MainActivity.this, MainActivity3.class);
                     startActivity(intent);
-                } else {
-                    Toast.makeText(MainActivity.this, "Invalid username or password.", Toast.LENGTH_LONG).show();
-                }
+                    finish();
+                }, 2000);
             }
         });
 
